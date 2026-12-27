@@ -1,0 +1,551 @@
+تصور وتصميم مبدئي|Concept and space planning
+تصميم داخلي متكامل|Full interior design
+تصميم وإشراف|Design and supervision
+مطابخ|Kitchens
+معيشة|Living spaces
+غرف نوم|Bedrooms
+مساحات تجارية|Commercial
+أخرى|Other
+مكتب|Office
+محل تجاري|Retail
+عصري|Modern
+معاصر|Contemporary
+كلاسيكي|Classic
+مينيمال|Minimal
+لم أقرر بعد|Undecided
+جديد|New
+قيد المراجعة|In review
+مقبول|Accepted
+مغلق|Closed
+التصور|Concept
+التصميم|Design
+التسليم|Delivery
+مكتمل|Complete
+محجوز|Reserved
+مؤكد|Confirmed
+ملغى|Cancelled
+الإدارة|Admin
+حسابي|My account
+دخول العملاء|Client sign-in
+الرئيسية|Home
+من نحن|About
+الخدمات|Services
+المشاريع|Projects
+استوديو للتصميم الداخلي. استكشف المشاريع وابدأ تصميم مساحتك.|Interior design studio. Explore projects and plan your space.
+انتقل للمحتوى|Skip to content
+التنقل الرئيسي|Main navigation
+خروج|Sign out
+نسخة تجريبية|Private preview
+نسخة اختبار خاصة|Private preview
+استخدم بيانات وملفات افتراضية. الحجوزات للتجربة.|Use sample details and files. Bookings are for testing.
+استوديو للتصميم الداخلي|Interior design studio
+نستكشف احتياجاتك ونضع تصوراً للألوان والخامات وتوزيع المساحة.|We explore your needs and create a direction for colours, materials, and layout.
+نطور التصور إلى تفاصيل ومخططات تساعدك على تنفيذ التصميم.|We develop the concept into detailed plans you can build from.
+نراجع تطبيق التصميم وننسق القرارات أثناء التنفيذ.|We review the work and coordinate design decisions during implementation.
+خدماتنا|Our services
+من الفكرة إلى المساحة|From concept to space
+لنتحدث|Get in touch
+هل لديك مساحة في ذهنك؟|Have a space in mind?
+اختر موعداً متاحاً لمناقشة مشروعك مع الاستوديو.|Choose an available time to discuss your project with the studio.
+احجز استشارة|Book a consultation
+نصمم مساحات داخلية تبدأ من طريقة استخدام المكان وتجمع بين الراحة والخامات والإضاءة.|We design around how you use a space, with attention to comfort, materials, and lighting.
+تصور لمساحة معيشة|Living room concept
+تواصل عبر|Contact via
+خدمات التصميم الداخلي|Interior design services
+ابدأ طلب تصميم|Start a design request
+بتوقيت القاهرة|Cairo time
+تصور تجريبي|Concept study
+٠٢ / اختر العقار|02 / CHOOSE A PROPERTY
+أي مساحة تحب تصممها؟|What would you like to design?
+اختر من المشهد أو القائمة. لو النوع مش موجود، ضيفه في خانة «نوع آخر».|Choose from the scene or the list. Use Other to add a property type.
+تصميم مساحة واحدة|Design one space
+أنواع إضافية|More options
+اختر|Select
+اكتب نوع العقار|Enter the property type
+اختيار|Select
+زِد عدد |Add one: 
+قلّل عدد |Remove one: 
+عرّفنا على مساحتك|Tell us about your property
+نطاق التصميم|Design scope
+المساحة المطلوبة|Room or space
+ناوي تعمل إيه على الأرض؟|What do you want to build?
+المساحة الإجمالية (م²)|Total area (m²)
+مساحة الغرفة أو الجزء (م²)|Room area (m²)
+مساحة الأرض (م²)|Plot area (m²)
+عدد الأدوار|Number of floors
+مساحة الحديقة (م²)|Garden area (m²)
+عدد الغرف والأماكن المطلوب تصميمها|Rooms and spaces to design
+اكتب عدد كل نوع، وسيب الأنواع اللي مش محتاجها على صفر. كل غرفة أو حمام أو مكان مستقل بيتحسب مرة واحدة.|Enter the quantity for each type. Leave any you do not need at zero. Count each room or separate space once.
+مثال: ١ غرفة نوم عادية + ١ ماستر من غير دريسنج + ١ ماستر بدريسنج + ٢ حمام + ١ مطبخ = ٦ أماكن للتصميم. الدريسنج المدمج جزء من غرفة الماستر.|Example: 1 bedroom + 1 primary bedroom + 1 primary bedroom with dressing room + 2 bathrooms + 1 kitchen = 6 spaces. Count the dressing room with the primary bedroom.
+المجموع: ٠ من |Total: 0 of 
+المجموع: |Total: 
+ من | of 
+غرفة أو مكان|rooms or spaces
+المخطط العام أو مخطط الدور (اختياري)|Master plan or floor plan (optional)
+صور أو فيديوهات مرجعية (اختياري)|Reference photos or videos (optional)
+حتى ٥ ملفات إجمالاً، ٥ ميجابايت للملف و١٢ ميجابايت للطلب. في النسخة التجريبية استخدم ملفات افتراضية فقط.|Up to 5 files, 5 MB per file and 12 MB per request. Use sample files in this private preview.
+التالي: اختيارات المساحات|Next: Room details
+تصميم المساحة|Design the space
+المساحات|Spaces
+ملاحظات للمصمم (اختياري)|Notes for the designer (optional)
+الرجوع لبيانات العقار|Back to property details
+حفظ والتالي|Save and continue
+راجع طلب التصميم|Review the design request
+النمط العام|Overall style
+الخدمة|Service
+الميزانية التقريبية بالجنيه|Budget estimate in EGP
+مثلاً: يحدده المصمم|For example: Designer to advise
+المدينة أو المنطقة|City or area
+ملاحظات عامة|General notes
+رجوع للتعديل|Back to edit
+إرسال الطلب|Submit request
+خطوات طلب التصميم|Design request steps
+بيانات العقار|Property details
+تصميم المساحات|Room design
+المراجعة|Review
+طلب التصميم|Design request
+جهّز طلب التصميم|Prepare a design request
+تجربة إرسال الطلب متاحة من حساب عميل.|Submit a design request from a client account.
+سجّل دخولك لمتابعة اختيارات المساحات وحفظ الطلب.|Sign in to continue and save your design request.
+لوحة الإدارة|Admin dashboard
+تسجيل الدخول|Sign in
+مساحتك تبدأ هنا.|Your space starts here.
+تجوّل في الكمبوند، اختار عقارك، وابدأ تصميمه غرفة بغرفة.|Explore the estate, choose a property, and design it room by room.
+جولة ثلاثية الأبعاد|3D walkthrough
+٠١ / بوابة المجمع|01 / ESTATE GATE
+إعادة الجولة|Replay
+تخطّي الجولة|Skip intro
+العرض ثلاثي الأبعاد غير متاح على الجهاز. اختار العقار من القائمة للمتابعة.|3D is unavailable on this device. Continue from the property list.
+مراحل التجربة|Design journey
+الجولة|Tour
+اختيار العقار|Choose a property
+لتجربة الجولة وتخصيص الغرف، فعّل |Enable 
+. |. 
+استخدم طلب التصميم الأساسي|Use the standard request form
+راجع اختيارات العقار والمساحات ثم أرسل الطلب مرة أخرى.|Review your property and room choices, then submit again.
+الأدوار|Floors
+مساحة الحديقة|Garden area
+ م²| m²
+ملاحظات|Notes
+مواصفات التصميم|Design specifications
+راجع البيانات المدخلة وحاول مرة أخرى.|Check the information you entered and try again.
+أرفق حتى خمسة ملفات في كل مرة.|Attach up to five files at a time.
+الحد الأقصى لكل ملف ٥ ميجابايت.|Each file can be up to 5 MB.
+صيغة الملف غير مدعومة.|This file format is unsupported.
+مخططات وصور وفيديوهات قصيرة|Plans, photos, and short videos
+صور المعرض|Gallery images
+العنصر غير موجود.|Item not found.
+نوع العقار|Property type
+المساحة (م²)|Area (m²)
+النمط المفضل|Preferred style
+نوع الخدمة|Service type
+الميزانية التقريبية (جنيه مصري)|Budget estimate (EGP)
+المدينة / المنطقة|City / area
+تفاصيل إضافية|Additional details
+التقدير المبدئي|Preliminary estimate
+أدخل المساحة واختر الخدمة.|Enter the area and choose a service.
+أسعار وسعر صرف تجريبيان للتوضيح.|Illustrative pricing and exchange rates.
+سعر التحويل المعتمد بتاريخ |Exchange rate as of 
+المبلغ بالدولار تقريبي. السعر النهائي بعد مراجعة نطاق العمل.|The USD amount is approximate. Final pricing follows a scope review.
+طلب تصميم|Design request
+مشروعك|Your project
+أضف تفاصيل المساحة وأرفق المراجع التي تساعدنا على فهمها.|Tell us about your space and attach any helpful references.
+أرسل طلب التصميم|Send design request
+التفاصيل والملفات|Details and files
+استشارة|Consultation
+إلغاء الحجز|Cancel booking
+بوابة العملاء|Client portal
+مرحباً، |Welcome, 
+معرّف الحساب|Account ID
+طلب تصميم جديد|New design request
+طلبات ومشاريع|Requests and projects
+لا توجد طلبات بعد.|You have no requests yet.
+الاستشارات|Consultations
+لا توجد حجوزات بعد.|You have no bookings yet.
+الطلب غير موجود.|Request not found.
+المساحة|Area
+النمط|Style
+الميزانية|Budget
+الموقع|Location
+العميل|Client
+إدارة الطلب|Manage request
+حالة الطلب|Request status
+حفظ الحالة|Save status
+اسم المشروع|Project name
+مرحلة المشروع|Project phase
+تحديث المشروع|Update project
+إنشاء مشروع|Create project
+تحديث للعميل|Client update
+نشر التحديث|Post update
+الاستوديو|Studio
+المخطط العام|Master plan
+تفاصيل الطلب|Request details
+الطلب|Request
+بيانات المشروع|Project details
+الملفات|Files
+لا توجد ملفات.|No files yet.
+إضافة ملفات|Add files
+تحديثات المشروع|Project updates
+لا توجد تحديثات بعد.|No updates yet.
+جنيه/م²|EGP/m²
+جنيه مصري لكل دولار|EGP per USD
+تاريخ اعتماد السعر|Rate effective date
+تعديل المعرض|Edit gallery
+منشور|Published
+مسودة|Draft
+لوحة إدارة الاستوديو|Studio dashboard
+الطلبات والمشاريع|Requests and projects
+إدارة الطلب والملفات|Manage request and files
+لا توجد طلبات.|No requests.
+الحجوزات|Bookings
+حالة الحجز|Booking status
+تحديث|Update
+لا توجد حجوزات.|No bookings.
+مواعيد الاستشارات|Consultation schedule
+موعد جديد بتوقيت القاهرة|New time (Cairo time)
+إضافة موعد|Add time
+تعطيل الموعد|Disable time
+تفعيل الموعد|Enable time
+أسعار التقدير|Estimate rates
+اعتماد الأسعار|Save rates
+معرض الأعمال|Portfolio
+إضافة مشروع|Add project
+اسم العمل|Project title
+التصنيف|Category
+وصف المشروع|Project description
+حالة النشر|Publication status
+إدارة المعرض|Manage gallery
+تعديل مشروع|Edit project
+حفظ|Save
+صورة المعرض|Gallery photo
+حذف الصورة|Delete photo
+معرض المشاريع|Project gallery
+الكل|All
+لا توجد مشاريع منشورة في هذا التصنيف.|No published projects in this category.
+تصور توضيحي للمعرض. تُضاف أعمال الاستوديو بعد توفير الصور المعتمدة.|Concept illustration. Approved studio work will be added here.
+المشروع غير منشور.|Project is not published.
+الصورة غير موجودة.|Image not found.
+الصفحة غير موجودة.|Page not found.
+الحساب|Account
+اختر الموعد من المواعيد المتاحة بتوقيت القاهرة.|Choose an available slot in Cairo time.
+اليوم والوقت|Date and time
+تأكيد الحجز|Confirm booking
+لا توجد مواعيد متاحة الآن. تابع هذه الصفحة لاحقاً.|No times are available right now. Check back later.
+الملف غير موجود.|File not found.
+هذه الصفحة للإدارة فقط.|This page is for administrators.
+تعذر التحقق من مصدر الطلب.|The request origin could not be verified.
+أرفق مخططاً واحداً وحتى خمسة ملفات إجمالاً.|Attach one plan and up to five files in total.
+اختر ملفاً للإرفاق.|Choose a file to attach.
+هذا الموعد غير متاح الآن. اختر موعداً آخر.|This slot is unavailable. Choose another time.
+لا يمكن إلغاء هذا الحجز.|This booking cannot be cancelled.
+الحجز غير متاح للتعديل.|This booking cannot be edited.
+اختر موعداً مستقبلياً صالحاً.|Choose a valid future time.
+هذا الموعد موجود بالفعل.|This slot already exists.
+تاريخ اعتماد السعر غير صالح.|The rate date is invalid.
+مطبخ بخامات داكنة|Dark-material kitchen
+خشب داكن وإضاءة دافئة.|Dark wood and warm lighting.
+معيشة بلمسات طبيعية|Living space with natural finishes
+تدرجات رملية وخامات طبيعية.|Sand tones and natural finishes.
+غرفة نوم هادئة|Calm bedroom
+خامات دافئة وتفاصيل بسيطة.|Warm materials and simple details.
+تعذر قراءة بيانات النموذج.|The form could not be read.
+حجم الطلب أكبر من الحد المسموح.|The request exceeds the size limit.
+الطريقة غير مدعومة.|Method not allowed.
+حدث خطأ. حاول مرة أخرى.|Something went wrong. Try again.
+تعذر إكمال الطلب|Request could not be completed
+تنبيه|Notice
+العودة للرئيسية|Return home
+فيلا|Villa
+تاون هاوس|Townhouse
+بنتهاوس|Penthouse
+شقة|Apartment
+شاليه بحديقة|Chalet with garden
+شاليه|Chalet
+شقة بروف|Roof apartment
+روف / تراس|Rooftop / terrace
+حديقة|Garden
+أرض فضاء|Vacant plot
+مساحة واحدة|Single space
+نوع آخر|Other
+غرفة نوم ماستر|Primary bedroom
+ماستر بدريسنج|Primary bedroom with dressing room
+غرفة نوم|Bedroom
+حمام|Bathroom
+مطبخ|Kitchen
+ريسبشن|Reception
+صالة معيشة|Living room
+بلكونة|Balcony
+جراج|Garage
+مساحة عرض|Showroom
+دهان مطفي|Matte paint
+ميكروسيمنت|Microcement
+ورق حائط|Wallpaper
+ألواح خشب|Wood panelling
+كسوة حجر|Stone cladding
+بلاط سيراميك|Ceramic tile
+أوف وايت|Off-white
+رملي|Sand
+جريج|Greige
+زيتوني|Olive
+تيراكوتا|Terracotta
+أزرق رمادي|Blue-grey
+فحمي|Charcoal
+بورسلين|Porcelain
+باركيه بلوط|Oak parquet
+رخام|Marble
+ترافرتين|Travertine
+حجر خارجي|Outdoor stone
+نجيل|Grass
+دهان بسيط|Plain painted ceiling
+جبس بورد بإضاءة مخفية|Gypsum ceiling with cove lighting
+شرائح خشب|Timber slats
+سقف مكشوف|Exposed ceiling
+برجولة|Pergola
+التظليل الخارجي|Outdoor shade
+مكشوف للسماء|Open to the sky
+مظلة قماشية|Fabric canopy
+دافئة ٢٧٠٠ كلفن|Warm 2700 K
+دافئة ٣٠٠٠ كلفن|Warm 3000 K
+محايدة ٤٠٠٠ كلفن|Neutral 4000 K
+طبقات إضاءة|Layered lighting
+دريسنج مفتوح|Open dressing room
+دريسنج مغلق|Enclosed dressing room
+دولاب مدمج|Built-in wardrobe
+جزيرة تخزين|Storage island
+بدون دريسنج|No dressing room
+جلسة ونباتات|Seating and planting
+حمام سباحة|Pool
+أشجار ومساحة خضراء|Trees and lawn
+رصف بالكامل|Fully paved
+جراج سيارات|Parking
+دمج جزئي مع المبنى|Partial integration with the house
+نوع الحوائط|Wall finish
+الألوان|Colours
+الأرضيات|Flooring
+السقف|Ceiling
+الإضاءة|Lighting
+الدريسنج والتخزين|Dressing room and storage
+استخدام الحديقة|Garden use
+تصميم المكان بالكامل|Design the whole property
+بناء فيلا|Build a villa
+بناء شاليه|Build a chalet
+تنسيق حديقة|Landscape a garden
+مشروع تجاري|Commercial project
+يحدده المصمم|Designer to advise
+يختاره المصمم|Let the designer choose
+غرف نوم عادية|Standard bedrooms
+غرف ماستر من غير دريسنج|Primary bedrooms without dressing rooms
+غرف ماستر بدريسنج|Primary bedrooms with dressing rooms
+حمامات|Bathrooms
+صالات معيشة|Living rooms
+بلكونات|Balconies
+حدائق|Gardens
+جراجات|Garages
+مساحات عرض|Showrooms
+تراسات|Terraces
+استكشف أنواع العقارات|Explore property types
+٠٢ / اختار العقار من المشهد|02 / Choose a property
+الدخول إلى |Entering 
+قلّل العدد بـ|Reduce the count by 
+ عشان تكمل.| to continue.
+مساحة الحديقة لازم تكون أقل من أو تساوي المساحة الإجمالية.|The garden area cannot exceed the total area.
+راجع عدد المرفقات وأحجامها قبل المتابعة.|Check the attachment count and file sizes.
+تصميم · |Design · 
+المساحة |Space 
+أي اختيار تسيبه هيحدده المصمم.|The designer will decide any options you leave open.
+حفظ ومراجعة الطلب|Save and review
+الحديقة|Garden
+مجموع الأعداد في الخانات عدى الحد الأقصى للطلب. راجع العدّاد تحت خانات الغرف وقلّل الأعداد.|The total exceeds the request limit. Check the counter below the room fields and reduce the quantities.
+أضف مساحة واحدة على الأقل، أو اختار تصميم مساحة واحدة.|Add at least one space, or choose the single-space option.
+٠١ / فتح البوابة|01 / Gate opening
+٠٢ / الفيلات والتاون هاوس|02 / Villas and townhouses
+٠٣ / البنتهاوس والشقق|03 / Penthouses and apartments
+٠٤ / المحلات والشاليهات|04 / Shops and chalets
+٠٥ / الرووف والحدائق والأراضي|05 / Rooftops, gardens and plots
+الدخول إلى العقار|Entering the property
+الدخول إلى المساحة|Entering the room
+أدخل مساحة صالحة بالمتر المربع.|Enter a valid area in square metres.
+استكشف الكمبوند|Explore the estate
+ادخل الكمبوند|Enter the estate
+تخطّي المقدمة|Skip intro
+تشغيل المقدمة|Play intro
+مشهد الافتتاح|Opening scene
+تمهيد للرحلة|Arrival film
+اختار عقارك|Choose your property
+اضغط على العقار على الخريطة، أو اختار من القائمة. طلب التصميم هيفتح هنا في نفس التبويب.|Select a property on the map or choose from the list. Your design request opens here in the same tab.
+رجوع للعقارات|Back to properties
+اكتب نوع العقار عشان تبدأ الطلب.|Enter a property type to start the brief.
+جولة الوصول|Arrival sequence
+المظهر|Appearance
+تلقائي|System
+فاتح|Light
+داكن|Dark
+تواصل معنا|Contact
+خلّينا نتكلم عن مشروعك.|Let us talk about your project.
+تابع أعمال الاستوديو أو تواصل معانا مباشرة عبر إنستجرام.|Explore the studio work or contact us directly on Instagram.
+راسلنا على إنستجرام|Message us on Instagram
+ادخل لحسابك|Access your account
+تابع طلباتك ومواعيدك وملفات مشروعك.|Track your requests, appointments, and project files.
+استمر بحساب ChatGPT|Continue with ChatGPT
+استخدم الإيميل أو Google حسب طريقة دخولك لحساب ChatGPT.|Use email or Google, according to how you sign in to your ChatGPT account.
+افتح حسابي|Open my account
+أنت مسجّل دخول بالفعل.|You are already signed in.
+الدخول إلى حساب العميل|Client account access
+تجربة خاصة|Private experience
+تصميم داخلي يبدأ من مساحتك.|Interior design starts with your space.
+اختار عقارك، حدّد الغرف والخامات، وشارك التفاصيل مع استوديو Lyra.|Choose your property, outline your rooms and finishes, and share the brief with Lyra Studio.
+اختار نوع العقار|Choose a property type
+فلترة أنواع العقارات|Filter property types
+معاينة ثلاثية الأبعاد مباشرة|Live 3D preview
+المعاينة مش متاحة على الجهاز ده. اختياراتك بتتحفظ في الطلب.|Preview is unavailable on this device. Your choices are saved in the request.
+ميزانيتك التقريبية (جنيه مصري)|Your budget (EGP)
+عدد أنواع العقارات المعروضة|Property types shown
+عقارات سكنية|Homes
+مساحات خارجية|Outdoor spaces
+اختار من القائمة|Choose from the list
+تقدر تبدأ بعقار كامل أو غرفة واحدة.|Start with a whole property or a single room.
+عقار من نوع آخر|Other property type
+شوف المشاريع|View projects
+المداخل والاستقبال|Entrances and reception
+الحمامات|Bathrooms
+غرف الأطفال|Children’s rooms
+صالة معيشة بدرجات البيج والخشب|Living room in warm beige with wood finishes
+صالة معيشة|Living room
+مختارات من أعمال الاستوديو|Selected studio work
+رجوع لمعرض الأعمال|Back to portfolio
+الركن وفتح باب السيارة|Parking and opening the car door
+مدخل العمارة والاستقبال|Building lobby and reception
+الأسانسير للدور العلوي|Elevator to the upper floor
+السلم للدور العلوي|Stairs to the upper floor
+الروف وإطلالة البحيرة|Rooftop and lake view
+إطلالة من البلكونة|Balcony view
+الممر والجلسة الخارجية|Garden path and seating
+حدود الأرض|Plot boundaries
+نظرة على الأرض من فوق|Aerial view of the plot
+واجهة المحل|Storefront
+الريسبشن والسفرة|Reception and dining room
+حمام الضيوف|Guest bathroom
+سجل الاستوديو|Studio registry
+دليل الخامات|Material catalog
+حفظ الخامات المتاحة|Save available materials
+تحديث دليل الخامات|Refresh material catalog
+طلبات سابقة غير مفهرسة|Existing requests awaiting indexing
+ربط الدفعة التالية من الطلبات|Link the next batch of requests
+إضافة عميل|Add client
+اسم العميل|Client name
+حفظ العميل|Save client
+ملف العميل|Client record
+لا توجد سجلات عملاء.|No client records yet.
+إضافة عقار|Add property
+اسم العقار|Property name
+ملف العقار|Property record
+حفظ العقار|Save property
+حالة التشطيب|Finishing condition
+بدون تشطيب|Unfinished
+تشطيب جزئي|Partially finished
+تشطيب كامل|Fully finished
+تجديد|Renovation
+مشاريع التصميم|Design projects
+ملف التصميم|Design record
+الغرف والمساحات|Rooms and spaces
+إضافة مساحة|Add a space
+حفظ المساحة|Save space
+مساحة الغرفة (م²)|Room area (m²)
+الأبعاد|Dimensions
+نوع المساحة|Space type
+اختيارات الخامات|Material selections
+حفظ الاختيارات|Save selections
+نوع الملف|File type
+ملفات وصور المشروع|Project files and images
+صور قبل التصميم|Before images
+صور بعد التصميم|After images
+صور مرجعية|Reference images
+المشروع بالكامل|Whole project
+موافقة العميل|Client approval
+دهان ديكوري|Decorative paint
+جرافياتو|Graffiato
+ستوكو|Stucco
+مارمورينو|Marmorino
+لامينيت|Laminate
+زان|Beech
+موسكي|Pine
+تيك|Teak
+ماهوجني|Mahogany
+سقف خرساني|Concrete ceiling
+سقف معلق|Suspended ceiling
+سقف معدني|Metal ceiling
+سقف مشدود|Stretch ceiling
+سقف متعدد المستويات|Multilevel ceiling
+التراس وإطلالة البحيرة|Terrace and lake view
+غرفة النوم|Bedroom
+المطبخ|Kitchen
+مساحة العرض|Retail display area
+أضف بدائل|Add alternatives
+البدائل (|Alternatives (
+المعاينة بتعرض اختيارك الأول. البدائل بتظهر في الطلب عشان المصمم يراجعها.|The preview shows your first choice. Alternatives are included in the request for the designer to review.
+دهان بلاستيك|Water-based paint
+دهان زيت|Oil-based paint
+لاكيه|Lacquer
+دهان نصف لامع|Semi-gloss paint
+دهان لامع|Gloss paint
+تشطيب الأخشاب|Wood finish
+خامة الأسطح|Countertop material
+خشب بلوط|Oak
+خشب جوز|Walnut
+جرانيت|Granite
+كوارتز|Quartz
+سيراميك|Ceramic tile
+نتكلم عن مشروعك؟|Let us talk about your project
+احجز موعد مع الاستوديو، أو اختار طريقة التواصل المناسبة ليك.|Book a time with the studio or choose how to get in touch.
+٠١|01
+٠٢|02
+٠٣|03
+١|1
+٢|2
+٣|3
+
+
+دهان ملمس خشن|Textured paint
+ستوكو فينيشي|Stucco Veneziano
+ورق حائط ثلاثي الأبعاد|3D wallpaper
+دهان إسمنتي|Cement paint
+قشرة خشب|Wood veneer
+حجر هاشمي|Hashemi stone
+حجر مايكا|Mica stone
+طوب ديكوري|Decorative brick
+بديل الرخام|PVC marble sheets
+ألواح بديل الخشب|Wood-effect panels
+حجر طبيعي|Natural stone
+تيرازو|Terrazzo
+موزاييك|Mosaic
+باركيه طبيعي|Solid wood parquet
+باركيه هندسي|Engineered parquet
+سقف جبس بورد|Gypsum board ceiling
+سقف مستعار|False ceiling
+سقف عائم|Floating ceiling
+سقف ديكوري|Decorative ceiling
+أشي|Ash
+قشرة طبيعية|Natural veneer
+ميلامين|Melamine
+دوكو|Duco
+نوع الخشب|Wood type
+التحكم في الكاميرا|Camera controls
+المشهد الكامل|Full view
+تفاصيل الخامات|Material details
+تدوير لليسار|Rotate left
+تدوير لليمين|Rotate right
+تقريب|Zoom in
+إبعاد|Zoom out
+تصوّر معماري ثلاثي الأبعاد|3D architectural concept
+إيقاف المقدمة مؤقتًا|Pause intro
+إعادة تشغيل المقدمة|Replay intro
+جودة الفيديو|Video quality
+تلقائي|Auto
+تعذّر تشغيل 4K. تم استخدام HD.|4K playback failed. Using HD.
+تم استخدام HD لتشغيل أكثر سلاسة.|Using HD for smoother playback.
+المداخل · من أعمال الاستوديو|Entrances · Studio portfolio
+المعيشة · من أعمال الاستوديو|Living room · Studio portfolio
+غرف النوم · من أعمال الاستوديو|Bedrooms · Studio portfolio
+
+جاري تحميل الجولة…|Loading your tour…
+تعذّر تحميل الجولة. حاول مرة أخرى.|The tour could not load. Please try again.

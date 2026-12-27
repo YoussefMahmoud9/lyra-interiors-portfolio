@@ -1,0 +1,224 @@
+const registryPhases={new:'جديد',reviewing:'قيد المراجعة',design:'التصميم',approval:'موافقة العميل',complete:'مكتمل'};
+const registryFileKinds={before:'صور قبل التصميم',after:'صور بعد التصميم',plan:'المخطط العام',reference:'صور مرجعية'};
+const propertyConditions=Object.fromEntries(Object.entries(d.propertyConditions).map(([key,value])=>[key,label(value)]));
+const registryGrid=fields=>'<div class="grid two fields">'+fields+'</div>';
+const registryPath='/admin/registry';
+const optionalText=(data,key,limit)=>{
+  const text=value(data,key);
+  must(text.length<=limit);
+  return text;
+};
+function materialSeed() {
+  const rows=Object.entries(d.catalog).flatMap(([key,values])=>values.map(value=>[key,value,key==='color'?d.colorHex[value]:null]));
+  rows.push(...Object.keys(v.styles).map(key=>['style',key]));
+  return stmt("INSERT OR IGNORE INTO studio_materials(category,value,color_code) SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]') FROM json_each(?)",JSON.stringify(rows));
+}
+function indexRequest(submission,brief) {
+  const rooms=brief||'{}';
+  return [
+    stmt('INSERT OR IGNORE INTO studio_clients(user_id,name,email) SELECT u.id,u.name,u.email FROM users u JOIN requests r ON r.user_id=u.id WHERE r.submission=?',submission),
+    stmt("INSERT OR IGNORE INTO studio_properties(client_id,request_id,name,kind,area,location,condition) SELECT c.id,r.id,r.location,r.property,r.area,r.location,COALESCE(json_extract(?,'$.condition'),'') FROM requests r JOIN studio_clients c ON c.user_id=r.user_id WHERE r.submission=?",rooms,submission),
+    stmt('INSERT OR IGNORE INTO studio_designs(property_id,request_id,title,style,budget,notes) SELECT p.id,r.id,r.location,r.style,r.budget,r.notes FROM requests r JOIN studio_properties p ON p.request_id=r.id WHERE r.submission=?',submission),
+    stmt(`INSERT OR IGNORE INTO studio_rooms(design_id,position,kind,area,dimensions,notes)
+      SELECT sd.id,CAST(j.key AS INTEGER),json_extract(j.value,'$.type'),json_extract(j.value,'$.area'),
+        COALESCE(json_extract(j.value,'$.dimensions'),''),COALESCE(json_extract(j.value,'$.note'),'')
+      FROM requests r JOIN studio_designs sd ON sd.request_id=r.id CROSS JOIN json_each(?,'$.rooms') j WHERE r.submission=?`,rooms,submission),
+    stmt(`INSERT OR IGNORE INTO studio_choices(room_id,category,value,priority)
+      SELECT room.id,f.key,pick.value,CAST(pick.key AS INTEGER)
+      FROM requests r JOIN studio_designs sd ON sd.request_id=r.id
+      CROSS JOIN json_each(?,'$.rooms') j JOIN studio_rooms room ON room.design_id=sd.id AND room.position=CAST(j.key AS INTEGER)
+      CROSS JOIN json_each(json_extract(j.value,'$.finishes')) f
+      CROSS JOIN json_each(CASE WHEN f.type='array' THEN f.value ELSE json_array(f.value) END) pick
+      JOIN studio_materials m ON m.category=f.key AND m.value=pick.value
+      WHERE r.submission=?`,rooms,submission),
+  ];
+}
+async function registryGet(res,user,path) {
+  if(path===registryPath) {
+    const clients=await all('SELECT c.*,(SELECT count(*) FROM studio_properties p WHERE p.client_id=c.id) AS property_count FROM studio_clients c ORDER BY c.id DESC');
+    const pending=await one('SELECT count(*) AS total FROM requests r WHERE NOT EXISTS(SELECT 1 FROM studio_designs sd WHERE sd.request_id=r.id)');
+    const fields=registryGrid(v.field('اسم العميل','name','required maxlength="160"')+v.field('البريد الإلكتروني','email','type="email" maxlength="254"')+
+      v.field('رقم الهاتف','phone','type="tel" maxlength="40"')+v.area('ملاحظات','notes','maxlength="1000"'));
+    const list=clients.map(c=>row(c.name,'<p>'+v.e([c.email,c.phone].filter(Boolean).join(' · '))+'</p>'+
+      v.button('ملف العميل',registryPath+'/client/'+c.id,'text-link')+' · '+v.e(c.property_count))).join('');
+    return page(res,user,'سجل الاستوديو',v.wrapped(v.heading('LYRA / REGISTRY','سجل الاستوديو')+
+      '<div class="actions">'+v.button('دليل الخامات',registryPath+'/materials','button secondary')+v.button('لوحة الإدارة','/admin','button secondary')+'</div>'+
+      '<div class="grid two panels">'+v.box('إضافة عميل',v.form(registryPath+'/client',fields,'حفظ العميل'))+
+      v.box('العملاء',list||v.empty('لا توجد سجلات عملاء.'))+
+      (pending.total?v.box('طلبات سابقة غير مفهرسة','<p>'+v.e(pending.total)+'</p>'+
+        v.form(registryPath+'/sync','','ربط الدفعة التالية من الطلبات')):'')+'</div>'));
+  }
+  if(path===registryPath+'/materials') {
+    await materialSeed().run();
+    const materials=await all('SELECT category,value,color_code,enabled FROM studio_materials ORDER BY category,value');
+    const groups=new Map();
+    for(const {category,value,color_code,enabled} of materials) {
+      if(!groups.has(category)) groups.set(category,[]);
+      groups.get(category).push({value,text:category==='style'?v.styles[value]:[label(value),color_code].filter(Boolean).join(' · '),enabled});
+    }
+    return page(res,user,'دليل الخامات',v.wrapped(v.heading('LYRA / MATERIALS','دليل الخامات')+
+      '<div class="actions">'+v.button('سجل الاستوديو',registryPath,'button secondary')+'</div>'+
+      v.form(registryPath+'/materials','','تحديث دليل الخامات')+
+      '<div class="grid two panels">'+[...groups].map(([key,values])=>v.box(key==='style'?'أنماط التصميم':d.finishes[key],
+        key==='style'?'<ul>'+values.map(item=>'<li>'+v.e(item.text)+'</li>').join('')+'</ul>':
+          v.form(path+'/'+key,values.map(item=>'<label class="registry-choice"><input type="checkbox" name="enabled" value="'+
+            v.e(item.value)+'"'+(item.enabled?' checked':'')+'> '+v.e(item.text)+'</label>').join(''),'حفظ الخامات المتاحة'))).join('')+'</div>'));
+  }
+  let match=path.match(/^\/admin\/registry\/client\/(\d+)$/);
+  if(match) {
+    const client=await record('studio_clients',match[1]);
+    const properties=await all('SELECT * FROM studio_properties WHERE client_id=? ORDER BY id DESC',client.id);
+    const fields=registryGrid(v.field('اسم العقار','name','required maxlength="140"')+v.select('نوع العقار','kind',v.types)+
+      v.field('المساحة (م²)','area','type="number" min="1" max="100000" step="0.01" required')+
+      v.field('الموقع','location','required maxlength="160"')+v.select('حالة التشطيب','condition',{'':'—',...propertyConditions}));
+    return page(res,user,'ملف العميل',v.wrapped(v.heading('LYRA / CLIENT',client.name)+v.button('سجل الاستوديو',registryPath,'button secondary')+
+      '<div class="grid two panels">'+v.box('بيانات العميل','<p>'+v.e([client.email,client.phone].filter(Boolean).join(' · '))+'</p><p>'+v.e(client.notes)+'</p>')+
+      v.box('العقارات',properties.map(p=>row(p.name,'<p>'+v.e(v.types[p.kind])+' · '+v.e(p.area)+' م²</p>'+
+        v.button('ملف العقار',registryPath+'/property/'+p.id,'text-link'))).join('')||v.empty('لا توجد عقارات.'))+
+      v.box('إضافة عقار',v.form(path+'/property',fields,'حفظ العقار'))+'</div>'));
+  }
+  match=path.match(/^\/admin\/registry\/property\/(\d+)$/);
+  if(match) {
+    const property=await record('studio_properties',match[1]);
+    const projects=await all(`SELECT sd.*,COALESCE(p.title,sd.title) AS display_title,COALESCE(p.phase,r.status,sd.phase) AS display_phase
+      FROM studio_designs sd LEFT JOIN requests r ON r.id=sd.request_id LEFT JOIN projects p ON p.request_id=r.id WHERE sd.property_id=? ORDER BY sd.id DESC`,property.id);
+    const fields=registryGrid(v.field('اسم المشروع','title','required maxlength="140"')+v.select('النمط','style',v.styles)+
+      v.field('الميزانية','budget','required maxlength="80"')+v.area('ملاحظات','notes','maxlength="2000"'));
+    return page(res,user,'ملف العقار',v.wrapped(v.heading('LYRA / PROPERTY',property.name)+
+      v.button('ملف العميل',registryPath+'/client/'+property.client_id,'button secondary')+
+      '<p>'+v.e([v.types[property.kind],property.area+' م²',property.location,propertyConditions[property.condition]].filter(Boolean).join(' · '))+'</p>'+
+      '<div class="grid two panels">'+v.box('مشاريع التصميم',projects.map(p=>row(p.display_title,
+        v.pill(p.display_phase)+v.button('ملف التصميم',registryPath+'/design/'+p.id,'text-link'))).join('')||v.empty('لا توجد مشاريع.'))+
+      v.box('إضافة مشروع',v.form(path+'/design',fields,'حفظ المشروع'))+'</div>'));
+  }
+  match=path.match(/^\/admin\/registry\/design\/(\d+)$/);
+  if(match) {
+    const design=await record('studio_designs',match[1]);
+    const rooms=await all('SELECT * FROM studio_rooms WHERE design_id=? ORDER BY position',design.id);
+    const choices=await all('SELECT c.* FROM studio_choices c JOIN studio_rooms r ON r.id=c.room_id WHERE r.design_id=? ORDER BY c.room_id,c.category,c.priority',design.id);
+    const files=await all('SELECT id,name,kind,room_id FROM studio_files WHERE design_id=? ORDER BY id DESC',design.id);
+    const related=design.request_id?await one('SELECT r.status,p.title,p.phase FROM requests r LEFT JOIN projects p ON p.request_id=r.id WHERE r.id=?',design.request_id):null;
+    const roomLabels=Object.fromEntries(rooms.map((r,i)=>[r.id,(i+1)+' · '+d.spaces[r.kind]]));
+    const roomList=rooms.map(r=>row(roomLabels[r.id],'<p>'+v.e([r.area?r.area+' م²':'',r.dimensions,r.notes].filter(Boolean).join(' · '))+'</p>'+
+      '<ul>'+choices.filter(c=>c.room_id===r.id).map(c=>'<li>'+v.e(d.finishes[c.category]+' · '+label(c.value))+'</li>').join('')+'</ul>'+
+      (!related?v.button('اختيارات الخامات',registryPath+'/room/'+r.id,'text-link'):''))).join('');
+    const fields=registryGrid(v.select('نوع المساحة','kind',d.spaces)+
+      v.field('المساحة (م²)','area','type="number" min="0.1" max="100000" step="0.01"')+
+      v.field('الأبعاد','dimensions','maxlength="80"')+v.area('ملاحظات','notes','maxlength="500"'));
+    const upload=v.select('نوع الملف','kind',registryFileKinds)+v.select('المساحة','room',{'':'المشروع بالكامل',...roomLabels},'')+imageOrPlanField();
+    return page(res,user,'ملف التصميم',v.wrapped(v.heading('LYRA / DESIGN',related?.title||design.title)+
+      '<div class="actions">'+v.button('ملف العقار',registryPath+'/property/'+design.property_id,'button secondary')+
+      (related?v.button('إدارة الطلب والملفات','/request/'+design.request_id):'')+'</div>'+
+      '<p>'+v.e([v.styles[design.style],design.budget,design.notes].filter(Boolean).join(' · '))+'</p>'+
+      '<div class="grid two panels">'+v.box('الغرف والمساحات',roomList||v.empty('لا توجد مساحات.'))+
+      v.box('الملفات',files.map(f=>row(f.name,v.e(registryFileKinds[f.kind])+(f.room_id?' · '+v.e(roomLabels[f.room_id]):'')+' '+
+        v.button('تحميل',registryPath+'/file/'+f.id,'text-link'))).join('')+v.form(path+'/files',upload,'إضافة ملفات',true))+
+      (!related?v.box('إضافة مساحة',v.form(path+'/room',fields,'حفظ المساحة'))+
+        v.box('مرحلة المشروع',v.form(path+'/phase',v.select('مرحلة المشروع','phase',registryPhases,design.phase),'حفظ الحالة')):'')+'</div>'));
+  }
+  match=path.match(/^\/admin\/registry\/room\/(\d+)$/);
+  if(match) {
+    const room=await record('studio_rooms',match[1]);
+    const design=await record('studio_designs',room.design_id);
+    if(design.request_id) throw fail(404,'العنصر غير موجود.');
+    const choices=await all('SELECT category,value FROM studio_choices WHERE room_id=? ORDER BY priority',room.id);
+    const fields=Object.entries(d.roomFinishOptions(room.kind)).map(([key,values])=>{
+      const selected=new Set(choices.filter(c=>c.category===key).map(c=>c.value));
+      return '<fieldset><legend>'+v.e(d.finishes[key])+'</legend>'+values.map(value=>'<label class="registry-choice"><input type="checkbox" name="'+key+
+        '" value="'+v.e(value)+'"'+(selected.has(value)?' checked':'')+'> '+v.e(label(value))+'</label>').join('')+'</fieldset>';
+    }).join('');
+    return page(res,user,'اختيارات الخامات',v.wrapped(v.heading('LYRA / FINISHES',d.spaces[room.kind])+
+      v.button('ملف التصميم',registryPath+'/design/'+design.id,'button secondary')+v.form(path,registryGrid(fields),'حفظ الاختيارات')));
+  }
+  match=path.match(/^\/admin\/registry\/file\/(\d+)$/);
+  if(match) {
+    const file=await record('studio_files',match[1]);
+    const name=encodeURIComponent(file.name).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
+    res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+name);
+    return streamObject(res,file.object_key,file.mime);
+  }
+  throw fail(404,'الصفحة غير موجودة.');
+}
+function imageOrPlanField() {
+  return v.upload('ملفات وصور المشروع','image/jpeg,image/png,image/webp,application/pdf',true);
+}
+async function registryPost(res,path,data) {
+  if(path===registryPath+'/materials') {
+    await materialSeed().run();
+    return redirect(res,path);
+  }
+  if(path===registryPath+'/sync') {
+    const requests=await all('SELECT submission,design_brief FROM requests r WHERE NOT EXISTS(SELECT 1 FROM studio_designs sd WHERE sd.request_id=r.id) ORDER BY id LIMIT 10');
+    await env.DB.batch([materialSeed(),...requests.flatMap(r=>indexRequest(r.submission,r.design_brief))]);
+    return redirect(res,registryPath);
+  }
+  const material=path.match(/^\/admin\/registry\/materials\/([a-zA-Z]+)$/)?.[1];
+  if(material&&Object.hasOwn(d.catalog,material)) {
+    const selected=[...new Set(data.getAll('enabled'))];
+    must(selected.length<=d.catalog[material].length&&selected.every(item=>d.catalog[material].includes(item)));
+    await env.DB.batch([materialSeed(),stmt('UPDATE studio_materials SET enabled=value IN (SELECT value FROM json_each(?)) WHERE category=?',
+      JSON.stringify(selected),material)]);
+    return redirect(res,registryPath+'/materials');
+  }
+  if(path===registryPath+'/client') {
+    const email=optionalText(data,'email',254);
+    must(!email||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    const client=await one('INSERT INTO studio_clients(name,email,phone,notes) VALUES(?,?,?,?) RETURNING id',
+      required(data,'name',160),email,optionalText(data,'phone',40),optionalText(data,'notes',1000));
+    return redirect(res,registryPath+'/client/'+client.id);
+  }
+  let match=path.match(/^\/admin\/registry\/client\/(\d+)\/property$/);
+  if(match) {
+    const client=await record('studio_clients',match[1]);
+    const property=await one('INSERT INTO studio_properties(client_id,name,kind,area,location,condition) VALUES(?,?,?,?,?,?) RETURNING id',
+      client.id,required(data,'name',140),choose(data,'kind',v.types),number(data,'area',1,100000),
+      required(data,'location',160),choose(data,'condition',{'':'',...propertyConditions}));
+    return redirect(res,registryPath+'/property/'+property.id);
+  }
+  match=path.match(/^\/admin\/registry\/property\/(\d+)\/design$/);
+  if(match) {
+    const property=await record('studio_properties',match[1]);
+    const project=await one('INSERT INTO studio_designs(property_id,title,style,budget,notes) VALUES(?,?,?,?,?) RETURNING id',
+      property.id,required(data,'title',140),choose(data,'style',v.styles),required(data,'budget',80),optionalText(data,'notes',2000));
+    return redirect(res,registryPath+'/design/'+project.id);
+  }
+  match=path.match(/^\/admin\/registry\/design\/(\d+)\/(room|phase|files)$/);
+  if(match) {
+    const design=await record('studio_designs',match[1]);
+    if(match[2]==='files') {
+      const kind=choose(data,'kind',registryFileKinds);
+      const room=value(data,'room');
+      if(room) must(/^\d+$/.test(room)&&await one('SELECT id FROM studio_rooms WHERE id=? AND design_id=?',room,design.id));
+      const files=await getFiles(data,['before','after','reference'].includes(kind));
+      must(files.length>0,'اختر ملفاً للإرفاق.');
+      await withObjects(files,objects=>env.DB.batch(objects.map(file=>stmt('INSERT INTO studio_files(design_id,room_id,name,mime,object_key,kind) VALUES(?,?,?,?,?,?)',
+        design.id,room||null,file.name,file.mime,file.key,kind))));
+    } else {
+      if(design.request_id) throw fail(404,'العنصر غير موجود.');
+      if(match[2]==='phase') await run('UPDATE studio_designs SET phase=? WHERE id=?',choose(data,'phase',registryPhases),design.id);
+      else {
+        const area=value(data,'area')?number(data,'area',.1,100000):null;
+        await run('INSERT INTO studio_rooms(design_id,position,kind,area,dimensions,notes) SELECT ?,COALESCE(MAX(position)+1,0),?,?,?,? FROM studio_rooms WHERE design_id=?',
+          design.id,choose(data,'kind',d.spaces),area,optionalText(data,'dimensions',80),optionalText(data,'notes',500),design.id);
+      }
+    }
+    return redirect(res,registryPath+'/design/'+design.id);
+  }
+  match=path.match(/^\/admin\/registry\/room\/(\d+)$/);
+  if(match) {
+    const room=await record('studio_rooms',match[1]);
+    const design=await record('studio_designs',room.design_id);
+    if(design.request_id) throw fail(404,'العنصر غير موجود.');
+    const picks=[];
+    for(const [key,values] of Object.entries(d.roomFinishOptions(room.kind))) {
+      const selected=[...new Set(data.getAll(key))];
+      must(selected.length<=values.length&&selected.every(item=>values.includes(item)));
+      for(const [position,item] of selected.entries()) picks.push([key,item,position]);
+    }
+    await env.DB.batch([materialSeed(),stmt('DELETE FROM studio_choices WHERE room_id=?',room.id),
+      stmt(`INSERT INTO studio_choices(room_id,category,value,priority)
+        SELECT ?,json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]') FROM json_each(?)`,room.id,JSON.stringify(picks))]);
+    return redirect(res,registryPath+'/design/'+design.id);
+  }
+  throw fail(404,'الصفحة غير موجودة.');
+}

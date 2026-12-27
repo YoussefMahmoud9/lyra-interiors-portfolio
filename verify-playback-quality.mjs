@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {createPlaybackQualityMonitor} from './public/playback-quality.js';
+
+const monitor=createPlaybackQualityMonitor();
+const take=(now,total,dropped,active=true)=>monitor.sample({now,total,dropped,active});
+assert.equal(take(0,0,0),false);
+assert.equal(take(700,40,40),false,'Ignore startup frame loss');
+assert.equal(take(800,45,40),false);
+assert.equal(take(2800,165,44),false,'Healthy steady playback stays UHD');
+assert.equal(take(4800,285,84),true,'Sustained frame loss requests HD');
+monitor.reset();
+assert.equal(take(0,0,0),false);
+assert.equal(take(800,50,0),false);
+assert.equal(take(4000,60,9),false,'Too few frames cannot make a decision');
+assert.equal(take(5000,100,30),true);
+assert.equal(take(5100,120,40,false),false,'Inactive/manual playback resets the sample');
+assert.equal(take(7000,250,120),false);
+assert.equal(take(8000,300,150),false,'Resume starts a new window');
+assert.equal(take(8100,10,0),false,'Counter rollback is a seek/source change');
+assert.equal(take(9000,30,2),false);
+assert.equal(take(11000,150,3),false);
+for(const [total,dropped]of [[undefined,undefined],[10,11],[-1,0],[1.5,0],[100,NaN]])assert.equal(take(12000,total,dropped),false);
+monitor.reset();
+for(let i=0;i<20;i++)assert.equal(take(i*500,i*30,i*29,false),false,'Manual quality never downgrades');
+console.log('PASS: startup, sustained frame loss, healthy playback, minimum sample, pause/manual reset, source rollback and unavailable counters.');

@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+.dev.vars*
+*.db
+*.sqlite*
+*.zip
+outputs/
+.DS_Store

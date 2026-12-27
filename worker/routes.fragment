@@ -1,0 +1,403 @@
+const requestStates = {new:'جديد',reviewing:'قيد المراجعة',accepted:'مقبول',declined:'مغلق'};
+const phases = {concept:'التصور',design:'التصميم',approval:'موافقة العميل',delivery:'التسليم',complete:'مكتمل'};
+const bookingStates = {reserved:'محجوز',confirmed:'مؤكد',cancelled:'ملغى'};
+const cairo = new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'});
+const now = () => cairo.format(new Date()).replace(' ','T');
+const value = (data,key) => String(data.get(key) ?? '').trim();
+const fail = (status,message) => Object.assign(new Error(message),{status});
+const must = (condition,message='راجع البيانات المدخلة وحاول مرة أخرى.') => {
+  if (!condition) throw fail(400,message);
+};
+const required = (data,key,max) => {
+  const text = value(data,key);
+  must(text.length > 0 && text.length <= max);
+  return text;
+};
+const choose = (data,key,options) => {
+  const text = value(data,key);
+  must(Object.hasOwn(options,text));
+  return text;
+};
+const number = (data,key,min,max) => {
+  const raw = required(data,key,24);
+  const n = Number(raw);
+  must(Number.isFinite(n) && n >= min && n <= max);
+  return n;
+};
+const validDate = text => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = new Date(text+'T00:00:00Z');
+  return !Number.isNaN(+date) && date.toISOString().slice(0,10) === text;
+};
+function mimeOf(body, allowVideo) {
+  if (body.length>=8 && [137,80,78,71,13,10,26,10].every((byte,index)=>body[index]===byte)) return 'image/png';
+  if (body[0] === 255 && body[1] === 216 && body[2] === 255) return 'image/jpeg';
+  if (String.fromCharCode(...body.subarray(0,4)) === 'RIFF' && String.fromCharCode(...body.subarray(8,12)) === 'WEBP') return 'image/webp';
+  if (String.fromCharCode(...body.subarray(0,5)) === '%PDF-') return 'application/pdf';
+  if (allowVideo && body.length>=12 && String.fromCharCode(...body.subarray(4,8))==='ftyp') return 'video/mp4';
+  if (allowVideo && body.length>=32 && [26,69,223,163].every((byte,index)=>body[index]===byte) &&
+      String.fromCharCode(...body.subarray(0,96)).includes('webm')) return 'video/webm';
+  return '';
+}
+async function getFiles(data, imagesOnly = false, field = 'files', allowVideo = false) {
+  const files = data.getAll(field).filter(file => typeof file !== 'string' && file.size > 0);
+  must(files.length <= 5,'أرفق حتى خمسة ملفات في كل مرة.');
+  const results = [];
+  for (const file of files) {
+    must(file.size <= 5*1024*1024,'الحد الأقصى لكل ملف ٥ ميجابايت.');
+    const body = new Uint8Array(await file.arrayBuffer());
+    const mime = mimeOf(body,allowVideo);
+    must(mime && (!imagesOnly || mime.startsWith('image/')),'صيغة الملف غير مدعومة.');
+    results.push({name:file.name.replace(/[\x00-\x1f\x7f\\/]/g,'_').slice(0,150) || 'file',mime,body});
+  }
+  return results;
+}
+const signIn = path => '/signin-with-chatgpt?return_to='+encodeURIComponent(path);
+const redirect = (res,path) => {res.writeHead(303,{Location:path});res.end();};
+const send = (res,status,body,type='text/html; charset=utf-8') => {
+  res.writeHead(status,{'Content-Type':type}); res.end(body);
+};
+const page = (res,user,title,body,status=200,surface='') => send(res,status,v.layout(title,body,user,{demo,surface,returnPath:url.pathname+url.search}));
+const fieldFile = v.upload('مخططات وصور وفيديوهات قصيرة','application/pdf,image/jpeg,image/png,image/webp,video/mp4,video/webm');
+const imageFile = v.upload('صور المعرض (JPG, PNG, WebP)','image/jpeg,image/png,image/webp');
+const row = (title,body) => '<div class="entry"><h3>'+v.e(title)+'</h3>'+body+'</div>';
+const record = async (table,id) => {
+  const result = await one('SELECT * FROM '+table+' WHERE id=?',id);
+  if (!result) throw fail(404,'العنصر غير موجود.');
+  return result;
+};
+const getPricing = () => one('SELECT * FROM pricing WHERE id=1');
+const slots = () => all("SELECT * FROM slots WHERE active=1 AND starts>? AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.slot_id=slots.id AND b.status!='cancelled') ORDER BY starts LIMIT 60",now());
+async function requestPage(res,user,property) {
+  const p = await getPricing();
+  const fields = v.select('نوع العقار','property',v.types,property)+v.field('المساحة (م²)','area','type="number" min="1" max="100000" required')+
+    v.select('النمط المفضل','style',v.styles)+v.select('نوع الخدمة','service',v.services)+v.field('الميزانية التقريبية (جنيه مصري)','budget','required maxlength="80"')+
+    v.field('المدينة / المنطقة','location','required maxlength="160"')+v.area('تفاصيل إضافية','notes','maxlength="3000"')+fieldFile;
+  page(res,user,'طلب تصميم',v.wrapped(v.heading('01 / مشروعك','ابدأ طلب تصميم','أضف تفاصيل المساحة وأرفق المراجع التي تساعدنا على فهمها.')+
+    v.form('/request','<div class="grid two fields">'+fields+'</div>'+v.estimator(p),'أرسل طلب التصميم',true)));
+}
+
+async function clientPage(res,user) {
+  const requests = await all('SELECT r.*,p.id AS project_id,p.title,p.phase FROM requests r LEFT JOIN projects p ON p.request_id=r.id WHERE r.user_id=? ORDER BY r.id DESC',user.id);
+  const bookings = await all('SELECT b.*,s.starts FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.user_id=? ORDER BY s.starts DESC',user.id);
+  const requestList = requests.map(r => row(r.title || r.location,v.pill(r.status)+
+    '<p>'+v.e(v.services[r.service])+' · '+r.area+' م²</p>'+v.button('التفاصيل والملفات','/request/'+r.id,'text-link'))).join('');
+  const bookingList = bookings.map(b => row('استشارة',v.pill(b.status)+'<p>'+v.dateText(b.starts)+'</p>'+
+    (b.status!=='cancelled' && b.starts>now()?v.form('/book/'+b.id+'/cancel','','إلغاء الحجز'):''))).join('');
+  page(res,user,'حسابي',v.wrapped(v.heading('LYRA / بوابة العملاء','حسابي')+v.button('معرّف الحساب','/dashboard?account','text-link')+
+    '<div class="actions">'+v.button('طلب تصميم جديد','/explore#properties')+v.button('احجز استشارة','/book','button secondary')+'</div>'+
+    '<div class="grid two panels">'+v.box('طلبات ومشاريع',requestList||v.empty('لا توجد طلبات بعد.'))+
+    v.box('الاستشارات',bookingList||v.empty('لا توجد حجوزات بعد.'))+'</div>'));
+}
+
+async function detailPage(res,user,id) {
+  const r = await record('requests',id);
+  if (user.role!=='admin' && r.user_id!==user.id) throw fail(404,'الطلب غير موجود.');
+  const p = await one('SELECT * FROM projects WHERE request_id=?',id);
+  const files = await all('SELECT id,name,label FROM files WHERE request_id=? ORDER BY id DESC',id);
+  const feed = p ? await all('SELECT * FROM updates WHERE project_id=? ORDER BY id DESC',p.id) : [];
+  const owner = user.role==='admin'?await one('SELECT name,email FROM users WHERE id=?',r.user_id):null;
+  const summary = [
+    ['نوع العقار',v.types[r.property]],['المساحة',r.area+' م²'],['النمط',v.styles[r.style]],
+    ['الخدمة',v.services[r.service]],['الميزانية',r.budget],['الموقع',r.location],['ملاحظات',r.notes],
+    ...(owner?[['العميل',owner.name+' · '+owner.email]]:[]),
+  ].map(([label,text])=>'<dt>'+v.e(label)+'</dt><dd>'+v.e(text||'—')+'</dd>').join('');
+  let controls = '';
+  if (user.role==='admin') {
+    controls = v.box('إدارة الطلب',v.form('/admin/request/'+id,v.select('حالة الطلب','status',requestStates,r.status),'حفظ الحالة')+
+      v.form('/admin/project/'+id,v.field('اسم المشروع','title','required maxlength="140" value="'+v.e(p?.title||'')+'"')+
+        v.select('مرحلة المشروع','phase',phases,p?.phase),p?'تحديث المشروع':'إنشاء مشروع')+
+      (p?v.form('/admin/update/'+p.id,v.area('تحديث للعميل','body','required maxlength="3000"'),'نشر التحديث'):''));
+  }
+  const links = files.map(f=>'<li>'+v.button(f.name,'/file/'+f.id,'text-link')+' <small>'+v.e(f.label==='studio'?'الاستوديو':f.label==='master_plan'?'المخطط العام':'العميل')+'</small></li>').join('');
+  page(res,user,p?.title||'تفاصيل الطلب',v.wrapped(v.heading('الطلب / '+id,p?.title||r.location)+v.pill(r.status)+(p?' '+v.pill(p.phase):'')+
+    '<div class="grid two panels">'+v.box('بيانات المشروع','<dl>'+summary+'</dl>')+
+    v.box('الملفات',(links?'<ul>'+links+'</ul>':v.empty('لا توجد ملفات.'))+
+      v.form('/request/'+id+'/files',fieldFile,'إضافة ملفات',true))+
+    t.renderBrief(r.design_brief)+v.box('تحديثات المشروع',feed.map(u=>row(u.created.slice(0,10),'<p class="preserve">'+v.e(u.body)+'</p>')).join('')||v.empty('لا توجد تحديثات بعد.'))+controls+'</div>'));
+}
+
+async function adminPage(res,user) {
+  const r = await all('SELECT r.*,u.name,p.title FROM requests r JOIN users u ON u.id=r.user_id LEFT JOIN projects p ON p.request_id=r.id ORDER BY r.id DESC');
+  const b = await all('SELECT b.*,s.starts,u.name FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.user_id ORDER BY s.starts DESC');
+  const s = await all('SELECT * FROM slots WHERE starts>? ORDER BY starts',now());
+  const p = await getPricing();
+  const priceFields = Object.entries(v.services).map(([key,label])=>v.field(label+' (جنيه/م²)',key,'type="number" step="0.01" min="0.01" required value="'+p[key]+'"')).join('')+
+    v.field('جنيه مصري لكل دولار','exchange','type="number" step="0.01" min="0.01" required value="'+p.exchange+'"')+
+    v.field('تاريخ اعتماد السعر','effective','type="date" required value="'+v.e(p.effective)+'"');
+  const gallery = (await all('SELECT * FROM portfolio ORDER BY id DESC')).map(item=>row(item.title,
+    v.button('تعديل المعرض','/admin/gallery/'+item.id,'text-link')+(item.published?' · منشور':' · مسودة'))).join('');
+  page(res,user,'الإدارة',v.wrapped(v.heading('LYRA / STUDIO OPERATIONS','لوحة إدارة الاستوديو')+
+    v.button('سجل الاستوديو',registryPath)+
+    '<div class="grid two panels">'+
+    v.box('الطلبات والمشاريع',r.map(item=>row(item.title||item.location,v.pill(item.status)+'<p>'+v.e(item.name)+'</p>'+
+      v.button('إدارة الطلب والملفات','/request/'+item.id,'text-link'))).join('')||v.empty('لا توجد طلبات.'))+
+    v.box('الحجوزات',b.map(item=>row(item.name,'<p>'+v.dateText(item.starts)+'</p>'+v.pill(item.status)+
+      (item.status==='cancelled'?'':v.form('/admin/booking/'+item.id,v.select('حالة الحجز','status',bookingStates,item.status),'تحديث')))).join('')||v.empty('لا توجد حجوزات.'))+
+    v.box('مواعيد الاستشارات',v.form('/admin/slots',v.field('موعد جديد بتوقيت القاهرة','starts','type="datetime-local" required'),'إضافة موعد')+
+      s.map(item=>row(v.dateText(item.starts),v.form('/admin/slots/'+item.id,'',item.active?'تعطيل الموعد':'تفعيل الموعد'))).join(''))+
+    v.box('أسعار التقدير',v.form('/admin/pricing',priceFields,'اعتماد الأسعار'))+
+    v.box('معرض الأعمال',v.button('إضافة مشروع','/admin/gallery/new')+gallery)+'</div>'));
+}
+
+async function galleryEditor(res,user,item) {
+  const path = '/admin/gallery/'+(item?.id||'new');
+  const fields = v.field('اسم العمل','title','required maxlength="140" value="'+v.e(item?.title||'')+'"')+
+    v.select('التصنيف','category',v.categories,item?.category)+v.area('وصف المشروع','description','required maxlength="2500"').replace('</textarea>',v.e(item?.description||'')+'</textarea>')+
+    imageFile+v.select('حالة النشر','published',{'0':'مسودة','1':'منشور'},item?.published);
+  const images = item ? await all('SELECT id FROM photos WHERE portfolio_id=? ORDER BY id',item.id) : [];
+  page(res,user,'إدارة المعرض',v.wrapped(v.heading('LYRA / معرض الأعمال',item?'تعديل مشروع':'إضافة مشروع')+
+    v.form(path,fields,'حفظ',true)+
+    '<div class="grid three panels">'+images.map(img=>v.box('صورة المعرض','<img class="gallery-image" alt="" src="/gallery-photo/'+img.id+'">'+
+      v.form(path+'/photo/'+img.id+'/remove','','حذف الصورة'))).join('')+'</div>'));
+}
+
+async function get(req,res,url,user) {
+  const path = url.pathname;
+  const asset = path.match(/^\/assets\/([^/]+)$/)?.[1];
+  if (Object.hasOwn(assets,asset)) {
+    const {body,type,binary}=assets[asset];
+    if(type==='video/webm') {
+      // Base64 groups encode three bytes. Derive size without allocating a
+      // decoded multi-megabyte film for HEAD or a small seek request.
+      const padding=body.endsWith('==')?2:body.endsWith('=')?1:0;
+      const size=body.length/4*3-padding,range=req.headers.get('range');
+      res.setHeader('Accept-Ranges','bytes');
+      // Embedded media is public artwork. Private client uploads keep their
+      // existing authorization and R2 download path.
+      if(range&&req.method!=='HEAD') {
+        const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+        let start,end;
+        if(match&&(match[1]||match[2])) {
+          start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]));
+          end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
+        }
+        if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start||(!match[1]&&Number(match[2])===0)) {
+          res.setHeader('Content-Range','bytes */'+size);
+          return send(res,416,null,type);
+        }
+        res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+size);
+        res.setHeader('Content-Length',String(end-start+1));
+        const firstGroup=Math.floor(start/3),lastGroup=Math.ceil((end+1)/3);
+        const decoded=Uint8Array.from(atob(body.slice(firstGroup*4,lastGroup*4)),char=>char.charCodeAt(0));
+        const offset=start-firstGroup*3;
+        return send(res,206,decoded.subarray(offset,offset+end-start+1),type);
+      }
+      res.setHeader('Content-Length',String(size));
+      return send(res,200,req.method==='HEAD'?null:Uint8Array.from(atob(body),char=>char.charCodeAt(0)),type);
+    }
+    return send(res,200,req.method==='HEAD'?null:binary?Uint8Array.from(atob(body),char=>char.charCodeAt(0)):body,type);
+  }
+  if (path==='/health') {
+    await one('SELECT 1 FROM studio_designs LIMIT 1');
+    return send(res,200,'ok','text/plain');
+  }
+  if (path==='/language') {
+    const lang=url.searchParams.get('lang')==='en'?'en':'ar';
+    let next;
+    try { next=new URL(url.searchParams.get('next')||'/',url.origin); } catch { next=new URL('/',url.origin); }
+    const safe=next.origin===url.origin&&!next.pathname.startsWith('//')&&next.pathname!=='/language';
+    next.searchParams.delete('lang');
+    res.setHeader('Set-Cookie','lyra_lang='+lang+'; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly'+(url.protocol==='https:'?'; Secure':''));
+    return redirect(res,safe?next.pathname+next.search:'/');
+  }
+  if (path==='/') {
+    const selection=url.searchParams.get('concept');
+    if(Object.hasOwn(d.properties,selection)&&selection!=='other') return redirect(res,'/design/'+selection);
+    return page(res,user,'الرئيسية',t.arrival(),200,'intro');
+  }
+  if (path==='/explore') return page(res,user,'اختار عقارك',t.explore(),200,'explore');
+  const design=path.match(/^\/design\/([a-z-]+)$/)?.[1];
+  if (design&&Object.hasOwn(d.properties,design)) {
+    const custom=design==='other'?(url.searchParams.get('name')||'').trim().slice(0,80):'';
+    if(design==='other'&&!custom) return redirect(res,'/explore');
+    const [pricing,disabled]=user?.role==='client'?await Promise.all([getPricing(),all('SELECT category,value FROM studio_materials WHERE enabled=0')]):[null,[]];
+    return page(res,user,'طلب التصميم',t.experience(design,user,custom,pricing,disabled),200,'design');
+  }
+  if(path==='/contact') return page(res,user,'تواصل معنا',v.contact(env.LYRA_WHATSAPP));
+  if (path==='/about') return page(res,user,'من نحن',v.about());
+  if (path==='/services') return page(res,user,'الخدمات',v.servicePage());
+  if (path==='/portfolio') {
+    const cat = url.searchParams.get('category');
+    const items = await all('SELECT p.*, (SELECT MIN(id) FROM photos WHERE portfolio_id=p.id) AS cover FROM portfolio p WHERE p.published=1 AND (? IS NULL OR category=?) ORDER BY id DESC',cat,cat);
+    if (demo) items.push(...demoGallery.filter(item=>!cat || cat===item.category));
+    return page(res,user,'المشاريع',v.wrapped(v.heading('LYRA / PORTFOLIO','معرض المشاريع')+
+      '<div class="actions">'+v.button('الكل','/portfolio',cat?'button secondary':'button')+
+      Object.entries(v.categories).map(([key,label])=>v.button(label,'/portfolio?category='+key,cat===key?'button':'button secondary')).join('')+
+      '</div><div class="grid two panels">'+(items.map(v.portfolioCard).join('')||v.empty('لا توجد مشاريع منشورة في هذا التصنيف.'))+'</div>'));
+  }
+  const demoItem = demo && demoGallery.find(item=>path==='/portfolio/'+item.id);
+  if (demoItem) return page(res,user,demoItem.title,v.wrapped(v.heading(v.categories[demoItem.category],demoItem.title)+
+    '<div class="grid two">'+demoItem.images.map((image,index)=>'<a href="/assets/studio-'+image+'.svg"><img class="gallery-image" src="/assets/studio-'+image+'.svg" alt="'+v.e(demoItem.title+' · '+(index+1))+'"></a>').join('')+'</div>'+
+    '<div class="actions panels">'+v.button('رجوع لمعرض الأعمال','/portfolio','button secondary')+v.button('ابدأ طلب تصميم','/explore#properties')+'</div>'));
+  let match = path.match(/^\/portfolio\/(\d+)$/);
+  if (match) {
+    const item = await one('SELECT * FROM portfolio WHERE id=? AND published=1',match[1]);
+    if (!item) throw fail(404,'المشروع غير منشور.');
+    const photos = await all('SELECT id FROM photos WHERE portfolio_id=? ORDER BY id',item.id);
+    const src = photos.map(p=>'/gallery-photo/'+p.id);
+    if (item.example) src.push('/assets/'+item.example+'.svg');
+    return page(res,user,item.title,v.wrapped(v.heading(v.categories[item.category],item.title,item.description)+
+      (item.example?v.note('تصور توضيحي للمعرض. تُضاف أعمال الاستوديو بعد توفير الصور المعتمدة.'):'')+
+      '<div class="grid two">'+src.map(url=>'<a href="'+v.e(url)+'"><img class="gallery-image" src="'+v.e(url)+'" alt="'+v.e(item.title)+'"></a>').join('')+'</div>'));
+  }
+  match = path.match(/^\/gallery-photo\/(\d+)$/);
+  if (match) {
+    const photo = await one('SELECT ph.mime,ph.object_key,p.published FROM photos ph JOIN portfolio p ON p.id=ph.portfolio_id WHERE ph.id=?',match[1]);
+    if (!photo || (!photo.published && user?.role!=='admin')) throw fail(404,'الصورة غير موجودة.');
+    return streamObject(res,photo.object_key,photo.mime);
+  }
+  if (path==='/signup') return redirect(res,'/login');
+  if (path==='/login') return page(res,user,'تسجيل الدخول',v.login(user));
+  if (!/^\/(request|dashboard|book|admin|file)(\/|$)/.test(path)) throw fail(404,'الصفحة غير موجودة.');
+  if (!user) return redirect(res,signIn(url.pathname+url.search));
+  if (path==='/dashboard' && url.searchParams.has('account')) return page(res,user,'الحساب',v.wrapped(v.heading('LYRA / ACCOUNT','معرّف الحساب',user.account_id)));
+  if (path==='/dashboard') return user.role==='admin'?redirect(res,'/admin'):clientPage(res,user);
+  if (path==='/request' && user.role==='client') return requestPage(res,user,url.searchParams.get('property'));
+  if (path==='/book' && user.role==='client') {
+    if (demo && !env.LYRA_ADMIN_USER_ID && !(await one('SELECT 1 FROM slots LIMIT 1'))) {
+      await run("WITH offsets(days) AS (VALUES(1),(2),(3),(4),(5),(6),(7)) INSERT OR IGNORE INTO slots(starts) SELECT date(?, '+' || days || ' days') || 'T11:00' FROM offsets",now().slice(0,10));
+    }
+    const available = await slots();
+    return page(res,user,'احجز استشارة',v.wrapped(v.heading('LYRA / CONSULTATION','احجز استشارة','اختر الموعد من المواعيد المتاحة بتوقيت القاهرة.')+
+      (available.length?v.form('/book',v.select('اليوم والوقت','slot',Object.fromEntries(available.map(s=>[s.id,s.starts.replace('T',' · ')]))),'تأكيد الحجز'):
+        v.empty('لا توجد مواعيد متاحة الآن. تابع هذه الصفحة لاحقاً.'))));
+  }
+  match = path.match(/^\/request\/(\d+)$/);
+  if (match) return detailPage(res,user,match[1]);
+  match = path.match(/^\/file\/(\d+)$/);
+  if (match) {
+    const file = await one('SELECT f.name,f.object_key,f.mime,r.user_id FROM files f JOIN requests r ON r.id=f.request_id WHERE f.id=?',match[1]);
+    if (!file || (user.role!=='admin' && file.user_id!==user.id)) throw fail(404,'الملف غير موجود.');
+    const encodedName = encodeURIComponent(file.name).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
+    res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodedName);
+    return streamObject(res,file.object_key,file.mime);
+  }
+  if (path.startsWith('/admin') && user.role!=='admin') throw fail(403,'هذه الصفحة للإدارة فقط.');
+  if (path==='/admin') return adminPage(res,user);
+  if (path===registryPath||path.startsWith(registryPath+'/')) return registryGet(res,user,path);
+  match = path.match(/^\/admin\/gallery\/(new|\d+)$/);
+  if (match) return galleryEditor(res,user,match[1]==='new'?null:await record('portfolio',match[1]));
+  throw fail(404,'الصفحة غير موجودة.');
+}
+
+async function post(req,res,url,user) {
+  if (req.headers.get('origin')!==url.origin) throw fail(403,'تعذر التحقق من مصدر الطلب.');
+  const path = url.pathname;
+  if (!user) return redirect(res,signIn(url.pathname+url.search));
+  if (path.startsWith('/admin/') && user.role!=='admin') throw fail(403,'هذه الصفحة للإدارة فقط.');
+  const data = await readForm(req);
+  if(path.startsWith(registryPath+'/')) return registryPost(res,path,data);
+  if (path==='/request' && user.role==='client') {
+    const attachments = await getFiles(data,false,'files',true);
+    const plans = await getFiles(data,false,'master_plan');
+    must(plans.length<=1 && attachments.length+plans.length<=5,'أرفق مخططاً واحداً وحتى خمسة ملفات إجمالاً.');
+    const files = [...attachments.map(file=>({...file,label:'client'})),...plans.map(file=>({...file,label:'master_plan'}))];
+    const area = number(data,'area',1,100000);
+    const notes = value(data,'notes');
+    must(Number.isInteger(area) && notes.length<=3000);
+    const args = [user.id,choose(data,'property',v.types),area,choose(data,'style',v.styles),
+      choose(data,'service',v.services),required(data,'budget',80),required(data,'location',160),notes];
+    const brief = t.parseBrief(value(data,'design_brief'),args[1],area);
+    const submission = crypto.randomUUID();
+    const insert = stmt('INSERT INTO requests(user_id,property,area,style,service,budget,location,notes,submission,design_brief) VALUES(?,?,?,?,?,?,?,?,?,?)',...args,submission,brief);
+    await withObjects(files, (objects) => env.DB.batch([insert,materialSeed(),...indexRequest(submission,brief),...objects.map(file =>
+      stmt('INSERT INTO files(request_id,name,mime,object_key,label) SELECT id,?,?,?,? FROM requests WHERE submission=?',file.name,file.mime,file.key,file.label,submission)
+    )]));
+    const created = await one('SELECT id FROM requests WHERE submission=?',submission);
+    return redirect(res,'/request/'+created.id);
+  }
+  let match = path.match(/^\/request\/(\d+)\/files$/);
+  if (match) {
+    const r = await record('requests',match[1]);
+    if (user.role!=='admin' && r.user_id!==user.id) throw fail(404,'الطلب غير موجود.');
+    const files = await getFiles(data,false,'files',true);
+    must(files.length>0,'اختر ملفاً للإرفاق.');
+    await withObjects(files, (objects) => env.DB.batch(objects.map(file =>
+      stmt('INSERT INTO files(request_id,name,mime,object_key,label) VALUES(?,?,?,?,?)',r.id,file.name,file.mime,file.key,user.role==='admin'?'studio':'client')
+    )));
+    return redirect(res,'/request/'+r.id);
+  }
+  if (path==='/book' && user.role==='client') {
+    const slotId = number(data,'slot',1,Number.MAX_SAFE_INTEGER);
+    must(Number.isInteger(slotId));
+    const result = await run("INSERT OR IGNORE INTO bookings(slot_id,user_id) SELECT id,? FROM slots WHERE id=? AND active=1 AND starts>? AND NOT EXISTS(SELECT 1 FROM bookings WHERE slot_id=slots.id AND status!='cancelled')",user.id,slotId,now());
+    if (!result.changes) throw fail(409,'هذا الموعد غير متاح الآن. اختر موعداً آخر.');
+    return redirect(res,'/dashboard');
+  }
+  match = path.match(/^\/book\/(\d+)\/cancel$/);
+  if (match && user.role==='client') {
+    const result = await run("UPDATE bookings SET status='cancelled' WHERE id=? AND user_id=? AND status!='cancelled' AND slot_id IN (SELECT id FROM slots WHERE starts>?)",match[1],user.id,now());
+    if (!result.changes) throw fail(404,'لا يمكن إلغاء هذا الحجز.');
+    return redirect(res,'/dashboard');
+  }
+  match = path.match(/^\/admin\/(request|project|update|booking|slots)\/(\d+)$/);
+  if (match) {
+    const [,kind,id] = match;
+    if (kind==='request') {
+      await record('requests',id);
+      await run('UPDATE requests SET status=? WHERE id=?',choose(data,'status',requestStates),id);
+      return redirect(res,'/request/'+id);
+    }
+    if (kind==='project') {
+      await record('requests',id);
+      await env.DB.batch([
+        stmt('INSERT INTO projects(request_id,title,phase) VALUES(?,?,?) ON CONFLICT(request_id) DO UPDATE SET title=excluded.title,phase=excluded.phase',id,required(data,'title',140),choose(data,'phase',phases)),
+        stmt("UPDATE requests SET status='accepted' WHERE id=?",id),
+      ]);
+      return redirect(res,'/request/'+id);
+    }
+    if (kind==='update') {
+      const p = await record('projects',id);
+      await run('INSERT INTO updates(project_id,body) VALUES(?,?)',id,required(data,'body',3000));
+      return redirect(res,'/request/'+p.request_id);
+    }
+    if (kind==='booking') {
+      const status = choose(data,'status',bookingStates);
+      const result = await run("UPDATE bookings SET status=? WHERE id=? AND status!='cancelled'",status,id);
+      if (!result.changes) throw fail(409,'الحجز غير متاح للتعديل.');
+    } else {
+      await run('UPDATE slots SET active=1-active WHERE id=?',id);
+    }
+    return redirect(res,'/admin');
+  }
+  if (path==='/admin/slots') {
+    const date = value(data,'starts');
+    must(/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(date) && validDate(date.slice(0,10)) && date>now(),'اختر موعداً مستقبلياً صالحاً.');
+    if (!(await run('INSERT OR IGNORE INTO slots(starts) VALUES(?)',date)).changes) throw fail(409,'هذا الموعد موجود بالفعل.');
+    return redirect(res,'/admin');
+  }
+  if (path==='/admin/pricing') {
+    const date = value(data,'effective');
+    must(validDate(date) && date<=now().slice(0,10),'تاريخ اعتماد السعر غير صالح.');
+    await run('UPDATE pricing SET concept=?,design=?,supervision=?,exchange=?,effective=?,example=0 WHERE id=1',
+      ...Object.keys(v.services).map(k=>number(data,k,0.01,1000000)),number(data,'exchange',0.01,1000000),date);
+    return redirect(res,'/admin');
+  }
+  match = path.match(/^\/admin\/gallery\/(new|\d+)$/);
+  if (match) {
+    const files = await getFiles(data,true);
+    const item = match[1]==='new'?null:await record('portfolio',match[1]);
+    const args = [required(data,'title',140),choose(data,'category',v.categories),required(data,'description',2500),
+      Number(choose(data,'published',{'0':'draft','1':'published'}))];
+    const submission = crypto.randomUUID();
+    const save = item ? stmt('UPDATE portfolio SET title=?,category=?,description=?,published=? WHERE id=?',...args,item.id)
+      : stmt('INSERT INTO portfolio(title,category,description,published,submission) VALUES(?,?,?,?,?)',...args,submission);
+    await withObjects(files, (objects) => env.DB.batch([save,...objects.map(file => item
+      ? stmt('INSERT INTO photos(portfolio_id,mime,object_key) VALUES(?,?,?)',item.id,file.mime,file.key)
+      : stmt('INSERT INTO photos(portfolio_id,mime,object_key) SELECT id,?,? FROM portfolio WHERE submission=?',file.mime,file.key,submission)
+    )]));
+    const id = item?.id ?? (await one('SELECT id FROM portfolio WHERE submission=?',submission)).id;
+    return redirect(res,'/admin/gallery/'+id);
+  }
+  match = path.match(/^\/admin\/gallery\/(\d+)\/photo\/(\d+)\/remove$/);
+  if (match) {
+    const photo = await one('SELECT object_key FROM photos WHERE portfolio_id=? AND id=?',match[1],match[2]);
+    if (photo) {
+      await run('DELETE FROM photos WHERE portfolio_id=? AND id=?',match[1],match[2]);
+      await env.BUCKET.delete(photo.object_key).catch(() => console.error('Photo cleanup failed'));
+    }
+    return redirect(res,'/admin/gallery/'+match[1]);
+  }
+  throw fail(404,'الصفحة غير موجودة.');
+}

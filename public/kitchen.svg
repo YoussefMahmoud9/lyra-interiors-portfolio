@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 610" role="img" aria-label="Kitchen concept">
+<defs>
+<linearGradient id="wall" x2="1" y2="1"><stop stop-color="#605244"/><stop offset="1" stop-color="#2d2620"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#80654f"/><stop offset="1" stop-color="#483626"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#d9ddd0"/><stop offset="1" stop-color="#9ca292"/></linearGradient>
+<pattern id="wood" width="6" height="60" patternUnits="userSpaceOnUse"><rect width="6" height="60" fill="#5a3e2b"/><path d="M1 0v60m3-60v60" stroke="#ac8460" stroke-opacity=".32"/></pattern>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".47" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs><rect width="800" height="610" fill="url(#wall)"/><path d="M0 418 800 397v213H0z" fill="url(#floor)"/><path d="M0 445l800-16M0 488l800-18M0 548l800-25" stroke="#34271c" opacity=".25"/>
+<rect x="52" y="103" width="696" height="257" fill="url(#wood)"/><path d="M172 103v257m114-257v257m114-257v257m114-257v257m115-257v257" stroke="#35271f" stroke-width="4"/><rect x="218" y="218" width="358" height="112" fill="#524334"/><path d="M219 220h355" stroke="#e7b674" stroke-width="6"/><rect x="35" y="341" width="729" height="17" fill="#bba893"/><path d="M185 392h468l93 30H86z" fill="#c5b39f"/><path d="M91 423h649v109H91z" fill="url(#wood)"/><path d="M254 423v109m165-109v109m163-109v109" stroke="#30251b" stroke-width="3"/><path d="M300 0v158m219-158v158" stroke="#24201c" stroke-width="4"/><path d="M265 190q9-35 35-35t35 35zm219 0q9-35 35-35t35 35z" fill="#211d1a"/><path d="M267 191h66m152 0h67" stroke="#e8bd83" stroke-width="5"/>
+<rect width="800" height="610" filter="url(#grain)" opacity=".10" style="mix-blend-mode:multiply"/>
+</svg>

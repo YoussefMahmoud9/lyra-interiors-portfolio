@@ -1,0 +1,117 @@
+const maxBody = 12 * 1024 * 1024;
+const demoGallery = [
+  {id:'demo-living',title:'صالة معيشة',category:'living',images:['living']},
+  {id:'studio-entries',title:'المداخل والاستقبال',category:'entry',images:['entry','entry-detail']},
+  {id:'demo-bedroom',title:'غرف الأطفال',category:'bedroom',images:['bedroom','bedroom-detail']},
+  {id:'studio-bathrooms',title:'الحمامات',category:'bath',images:['bath','bath-detail']},
+];
+
+async function readForm(req) {
+  const type = req.headers.get('content-type') || '';
+  const limit = /^multipart\//i.test(type) ? maxBody : 32768;
+  if (!/^(multipart\/form-data|application\/x-www-form-urlencoded)(;|$)/i.test(type) || !req.body) {
+    throw fail(400,'تعذر قراءة بيانات النموذج.');
+  }
+  const reader = req.body.getReader();
+  let length = 0;
+  const chunks = [];
+  while (true) {
+    const {done,value} = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > limit) {
+      await reader.cancel();
+      throw fail(413,'حجم الطلب أكبر من الحد المسموح.');
+    }
+    chunks.push(value);
+  }
+  try {
+    return await new Response(new Blob(chunks),{headers:{'Content-Type':type}}).formData();
+  } catch {
+    throw fail(400,'تعذر قراءة بيانات النموذج.');
+  }
+}
+
+async function handle(req, env) {
+  const url = new URL(req.url);
+  const demo = env.LYRA_DEMO !== '0';
+  const stmt = (sql,...args) => env.DB.prepare(sql).bind(...args);
+  const one = (sql,...args) => stmt(sql,...args).first();
+  const all = async (sql,...args) => (await stmt(sql,...args).all()).results;
+  const run = async (sql,...args) => (await stmt(sql,...args).run()).meta;
+  const headers = new Headers({
+    'Content-Security-Policy':"default-src 'none'; connect-src 'self'; img-src 'self'; media-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    'X-Content-Type-Options':'nosniff',
+    'Referrer-Policy':'strict-origin-when-cross-origin',
+    'Cache-Control':'no-store',
+  });
+  let response;
+  let status;
+  const res = {
+    setHeader: (name,value) => headers.set(name,value),
+    writeHead: (code,fields) => {
+      status = code;
+      for (const [name,value] of Object.entries(fields)) headers.set(name,value);
+    },
+    end: body => {response = new Response(body,{status,headers});},
+  };
+  async function getUser() {
+    const id = req.headers.get('oai-authenticated-user-id');
+    const email = req.headers.get('oai-authenticated-user-email');
+    if (!id || !email) return null;
+    let user = await one('SELECT * FROM users WHERE account_id=?',id);
+    if (!user) {
+      const fullName = req.headers.get('oai-authenticated-user-full-name');
+      let name = email;
+      if (fullName && req.headers.get('oai-authenticated-user-full-name-encoding')==='percent-encoded-utf-8') {
+        try { name = decodeURIComponent(fullName); } catch {}
+      }
+      await run('INSERT OR IGNORE INTO users(name,email,account_id) VALUES(?,?,?)',name.slice(0,160),email.slice(0,254),id);
+      user = await one('SELECT * FROM users WHERE account_id=?',id);
+    }
+    return {...user,role: env.LYRA_ADMIN_USER_ID && id===env.LYRA_ADMIN_USER_ID?'admin':'client'};
+  }
+  async function withObjects(files, commit) {
+    const uploaded = [];
+    try {
+      for (const file of files) {
+        const key = crypto.randomUUID();
+        await env.BUCKET.put(key,file.body,{httpMetadata:{contentType:file.mime}});
+        uploaded.push({key,name:file.name,mime:file.mime,label:file.label});
+      }
+    } catch (error) {
+      await Promise.allSettled(uploaded.map(file => env.BUCKET.delete(file.key)));
+      throw error;
+    }
+    // If D1's commit outcome is uncertain, keep the objects so committed rows
+    // still have valid files. The bucket is private and unlinked keys are inaccessible.
+    return commit(uploaded);
+  }
+  async function streamObject(res,key,mime) {
+    const file = await env.BUCKET.get(key);
+    if (!file) throw fail(404,'الملف غير موجود.');
+    return send(res,200,file.body,mime);
+  }
+
+  /* ROUTES */
+  let user;
+  try {
+    const publicAsset=url.pathname.startsWith('/assets/');
+    if (publicAsset&&(req.method==='GET'||req.method==='HEAD') || req.method==='GET'&&url.pathname==='/health') {
+      await get(req,res,url,null);
+    } else {
+      user = await getUser();
+      if (req.method==='GET') await get(req,res,url,user);
+      else if (req.method==='POST') await post(req,res,url,user);
+      else throw fail(405,'الطريقة غير مدعومة.');
+    }
+  } catch (error) {
+    if (!error.status) console.error('Lyra request failed',error.name);
+    const message = error.status?error.message:'حدث خطأ. حاول مرة أخرى.';
+    headers.delete('Content-Disposition');
+    page(res,user,'تعذر إكمال الطلب',v.wrapped(v.heading('LYRA / تنبيه',message)+v.button('العودة للرئيسية','/')),error.status||500);
+  }
+  return response;
+}
+export default {fetch:handle};
+

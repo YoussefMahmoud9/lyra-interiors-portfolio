@@ -1,0 +1,1 @@
+ALTER TABLE requests ADD COLUMN design_brief TEXT NOT NULL DEFAULT '';

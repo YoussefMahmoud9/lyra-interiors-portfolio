@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 610" role="img" aria-label="Bedroom concept">
+<defs>
+<linearGradient id="wall" x2="1" y2="1"><stop stop-color="#ddd0b9"/><stop offset="1" stop-color="#b0957b"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#ae8f74"/><stop offset="1" stop-color="#7d624d"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#d9ddd0"/><stop offset="1" stop-color="#9ca292"/></linearGradient>
+<pattern id="wood" width="6" height="60" patternUnits="userSpaceOnUse"><rect width="6" height="60" fill="#5a3e2b"/><path d="M1 0v60m3-60v60" stroke="#ac8460" stroke-opacity=".32"/></pattern>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".47" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs><rect width="800" height="610" fill="url(#wall)"/><path d="M0 418 800 397v213H0z" fill="url(#floor)"/><path d="M0 445l800-16M0 488l800-18M0 548l800-25" stroke="#34271c" opacity=".25"/>
+<path d="M49 364V134a109 109 0 0 1 218 0v230z" fill="#554437"/><path d="M57 356V134a101 101 0 0 1 202 0v222z" fill="url(#glass)"/><path d="M58 283q72-87 201-55v128H58" fill="#858f7d"/><path d="M58 320q80-82 201-24v60H58" fill="#687a66"/><path d="M159 39v317M57 186h202" stroke="#554437" stroke-width="5"/><rect x="449" y="69" width="124" height="155" fill="#ebe0ca" stroke="#6d523e" stroke-width="4"/><path d="M463 197q40-143 94-86v89z" fill="#a67653"/><ellipse cx="482" cy="507" rx="285" ry="65" fill="#bc9d83"/><path d="M291 446V332q0-70 70-70h244q70 0 70 70v114z" fill="#826348"/><path d="M273 431q0-38 38-38h352q41 0 45 38l28 79H232z" fill="#f0ddc0"/><rect x="325" y="364" width="142" height="60" rx="12" fill="#e0c7aa"/><rect x="486" y="364" width="142" height="60" rx="12" fill="#e0c7aa"/><path d="M257 455h454l25 55H232z" fill="#a86f53"/><path d="M285 456l-16 54m56-54-12 54m51-54-10 54m55-54-6 54" stroke="#d3a283" stroke-width="3"/><path d="M736 0v268" stroke="#5a4436" stroke-width="3"/><path d="M709 290q5-25 27-25t27 25z" fill="#e7c69a"/>
+<rect width="800" height="610" filter="url(#grain)" opacity=".10" style="mix-blend-mode:multiply"/>
+</svg>
