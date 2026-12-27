@@ -228,7 +228,7 @@ async function get(req,res,url,user) {
   }
   const demoItem = demo && demoGallery.find(item=>path==='/portfolio/'+item.id);
   if (demoItem) return page(res,user,demoItem.title,v.wrapped(v.heading(v.categories[demoItem.category],demoItem.title)+
-    '<div class="grid two">'+demoItem.images.map((image,index)=>'<a href="/assets/studio-'+image+'.svg"><img class="gallery-image" src="/assets/studio-'+image+'.svg" alt="'+v.e(demoItem.title+' · '+(index+1))+'"></a>').join('')+'</div>'+
+    '<div class="grid two">'+demoItem.images.map((image,index)=>'<a href="/assets/studio-'+image+'.jpg"><img class="gallery-image" src="/assets/studio-'+image+'.jpg" alt="'+v.e(demoItem.title+' · '+(index+1))+'"></a>').join('')+'</div>'+
     '<div class="actions panels">'+v.button('رجوع لمعرض الأعمال','/portfolio','button secondary')+v.button('ابدأ طلب تصميم','/explore#properties')+'</div>'));
   let match = path.match(/^\/portfolio\/(\d+)$/);
   if (match) {

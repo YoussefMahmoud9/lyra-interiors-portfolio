@@ -95,14 +95,14 @@ await check('/about','',200);
 await check('/services','',200);
 await check('/portfolio','',200);
 const studioPortfolio=await (await check('/portfolio?category=bath&lang=en','client-a',200)).text();
-assert.match(studioPortfolio,/studio-bath\.svg/);
-assert.doesNotMatch(studioPortfolio,/studio-entry\.svg/);
+assert.match(studioPortfolio,/studio-bath\.jpg/);
+assert.doesNotMatch(studioPortfolio,/studio-entry\.jpg/);
 assert.match(studioPortfolio,/Lyra Interiors/);
 for (const [slug,images] of Object.entries({'demo-living':['living'],'studio-entries':['entry','entry-detail'],'demo-bedroom':['bedroom','bedroom-detail'],'studio-bathrooms':['bath','bath-detail']})) {
   const detail=await (await check('/portfolio/'+slug,'client-a',200)).text();
   for(const image of images) {
-    assert.ok(detail.includes('/assets/studio-'+image+'.svg'));
-    assert.equal((await check('/assets/studio-'+image+'.svg','client-a',200)).headers.get('content-type'),'image/svg+xml');
+    assert.ok(detail.includes('/assets/studio-'+image+'.jpg'));
+    assert.equal((await check('/assets/studio-'+image+'.jpg','client-a',200)).headers.get('content-type'),'image/jpeg');
   }
   assert.match(detail,/href="\/explore#properties"/);
 }

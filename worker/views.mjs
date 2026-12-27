@@ -33,7 +33,7 @@ export function icon(name) {
   };
   return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.house)+'</svg>';
 }
-const brand = () => '<a class="brand" href="/" dir="ltr" aria-label="Lyra Interiors"><img class="brand-mark" src="/assets/lyra-icon.svg" alt="" width="38" height="38"><span class="brand-name">LYRA<small>INTERIORS</small></span></a>';
+const brand = () => '<a class="brand" href="/" dir="ltr" aria-label="Lyra Interiors"><img class="brand-mark" src="/assets/studio-logo.png" alt="" width="38" height="38"><span class="brand-name">LYRA<small>INTERIORS</small></span></a>';
 
 export function layout(title, body, user, {demo=false,surface='',returnPath='/'}={}) {
   const account = user ? '<a class="button account-link" href="'+(user.role==='admin'?'/admin':'/dashboard')+'">'+icon('user')+e(user.role==='admin'?'الإدارة':'حسابي')+'</a>' : '';
@@ -47,7 +47,7 @@ export function layout(title, body, user, {demo=false,surface='',returnPath='/'}
     '<select class="theme-select" data-theme-select aria-label="المظهر"><option value="system">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select></div>';
   return '<!doctype html><html lang="'+LANG+'" dir="'+(LANG==='en'?'ltr':'rtl')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
     '<meta name="description" content="استوديو للتصميم الداخلي. استكشف المشاريع وابدأ تصميم مساحتك.">'+
-    '<title>'+e(title)+' | Lyra Interiors</title><link rel="icon" href="/assets/lyra-icon.svg" type="image/svg+xml"><script src="/assets/preferences.js"></script><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/experience.css"><script src="/assets/site'+suffix+'.js" defer></script>'+
+    '<title>'+e(title)+' | Lyra Interiors</title><link rel="icon" href="/assets/studio-logo.png" type="image/png"><script src="/assets/preferences.js"></script><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/experience.css"><script src="/assets/site'+suffix+'.js" defer></script>'+
     (surface?'<link rel="stylesheet" href="/assets/tour.css"><script type="module" src="/assets/estate-flow.js"></script>':'')+'</head><body data-estate-identity="'+e(user?String(user.id)+':'+user.role:'guest')+'"'+(film?' class="film-page"':'')+'>'+
     '<a class="skip" href="#main">انتقل للمحتوى</a><header class="top"><div class="wrap nav">'+brand()+
     (film?'':'<nav aria-label="التنقل الرئيسي">'+nav+'</nav>')+
@@ -96,7 +96,7 @@ export const servicePage = (portal='') => wrapped(heading('LYRA / SERVICES','خ�
 export const note = body => '<p class="notice">'+e(body)+'</p>';
 export const dateText = value => e(value.replace('T',' · '))+' بتوقيت القاهرة';
 export function portfolioCard(item) {
-  const src = item.cover ? '/gallery-photo/'+item.cover : item.images?.length ? '/assets/studio-'+item.images[0]+'.svg' : item.example ? '/assets/'+item.example+'.svg' : '';
+  const src = item.cover ? '/gallery-photo/'+item.cover : item.images?.length ? '/assets/studio-'+item.images[0]+'.jpg' : item.example ? '/assets/'+item.example+'.svg' : '';
   return '<article class="card project">'+(src?'<a class="project-media" href="/portfolio/'+item.id+'" aria-label="'+e(item.title)+'"><img loading="lazy" src="'+e(src)+'" alt=""></a>':'')+
     '<div class="project-copy"><span class="eyebrow">'+e(categories[item.category])+'</span><h2><a href="/portfolio/'+item.id+'">'+e(item.title)+'</a></h2>'+
     (item.example?'<span class="pill">تصور تجريبي</span>':'')+'</div></article>';

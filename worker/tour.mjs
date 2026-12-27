@@ -53,8 +53,8 @@ function review(pricing) {
 }
 export function arrival() {
   return '<section class="arrival arrival-film" data-intro="arrival" aria-label="جولة الوصول">'+
-    '<img class="arrival-poster" src="/assets/living.svg" alt="" fetchpriority="high">'+
-    '<video data-arrival-film data-src="" data-src-4k="" poster="/assets/living.svg" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'+
+    '<img class="arrival-poster" src="/assets/lyra-architecture-poster.jpg" alt="" fetchpriority="high">'+
+    '<video data-arrival-film data-src="/assets/lyra-architecture.webm" data-src-4k="/assets/lyra-architecture-4k.webm" poster="/assets/lyra-architecture-poster.jpg" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'+
     '<div class="arrival-crop" aria-hidden="true"></div><div class="arrival-title" data-arrival-title><span>LYRA ESTATE</span>'+
     '<h1>استكشف الكمبوند</h1><div class="actions">'+v.button('ادخل الكمبوند','/explore')+v.button('شوف المشاريع','/portfolio','button secondary')+'</div></div>'+
     '<div class="arrival-caption" data-chapter>تصوّر معماري ثلاثي الأبعاد</div><div class="arrival-controls"><a class="arrival-skip button secondary" href="/explore">تخطّي المقدمة</a>'+
@@ -87,7 +87,7 @@ export function explore() {
     v.field('نوع العقار','name','required maxlength="80"')+'<button>ابدأ طلب تصميم</button></form></details></section>'+
     '<section class="studio-section" aria-labelledby="studio-services"><div class="studio-section-head studio-section-row">'+
     '<h2 id="studio-services">خدمات التصميم الداخلي</h2>'+v.button('شوف المشاريع','/portfolio','text-link')+'</div>'+v.servicesBlock(true)+'</section>'+
-    '<section class="studio-section studio-feature" aria-labelledby="studio-work"><a href="/portfolio"><img src="/assets/studio-living.svg" alt="صالة معيشة بدرجات البيج والخشب" width="1280" height="896" loading="lazy"></a>'+
+    '<section class="studio-section studio-feature" aria-labelledby="studio-work"><a href="/portfolio"><img src="/assets/studio-living.jpg" alt="صالة معيشة بدرجات البيج والخشب" width="1280" height="896" loading="lazy"></a>'+
     '<div><h2 id="studio-work">مختارات من أعمال الاستوديو</h2>'+v.button('شوف المشاريع','/portfolio')+'</div></section>'+
     '<section class="callout studio-callout" aria-labelledby="studio-contact"><div><h2 id="studio-contact">نتكلم عن مشروعك؟</h2>'+
     '<p>احجز موعد مع الاستوديو، أو اختار طريقة التواصل المناسبة ليك.</p></div><div class="actions">'+

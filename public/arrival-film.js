@@ -151,7 +151,6 @@ export function mountArrivalFilm(root) {
     qualityTimers.clear();
     video.removeAttribute('src');video.load();
   },{signal});
-  if(!video.dataset.src) {fallback();return;}
   if(!wanted) showActions();
   else title.hidden=true;
   toggle.disabled=false;

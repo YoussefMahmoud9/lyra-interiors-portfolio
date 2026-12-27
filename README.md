@@ -25,14 +25,14 @@ not exported customer records. Existing role checks remain in place.
 
 ## Public-edition changes
 
-Contact numbers/social URLs and production identifiers are excluded. No original
-Git history, deployment build, local recordings, customer database dump, original
-studio photographs, original logo or rendered studio film is included. Generic
-SVG placeholders replace portfolio images; the opening uses a static fallback.
-The interactive procedural property tours and material previews remain available.
-The production website is unchanged by this export.
+Contact numbers, social profile URLs, customer records and production identifiers
+are excluded. This repository has its own history, without the original deployment
+history or local recordings. Original portfolio images, logo, HD/4K intro films,
+interactive property tours and room/material animations are included as requested.
+JPEG EXIF/IPTC/comments and PNG textual/EXIF metadata are removed from this copy
+without re-encoding the image pixels. The production website is unchanged.
 
 Local render/browser helper scripts depending on workstation paths are excluded.
 Physical-device and hosting-deployment verification must be done by the deployer.
 Third-party dependencies retain their notices under `third_party`. This repository
-does not grant rights to the studio brand or any omitted client artwork.
+does not grant rights to the studio brand or included client artwork.
